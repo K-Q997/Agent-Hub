@@ -26,4 +26,7 @@ public class ToolRegistry {
     public Object[] getAllTools(){
         return tools.toArray();
     }
+
+
+
 }

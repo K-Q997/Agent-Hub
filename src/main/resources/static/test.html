@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Test</title></head>
+<body>
+<input type="text" id="msg" placeholder="输入消息">
+<button onclick="send()">发送</button>
+<div id="result"></div>
+
+<script>
+  async function send() {
+    const message = document.getElementById('msg').value;
+    console.log('发送消息：' + message);
+
+    const response = await fetch('/chat/stream?message=' + encodeURIComponent(message));
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    const resultDiv = document.getElementById('result');
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const text = decoder.decode(value, { stream: true });
+      const lines = text.split('\n');
+      for (const line of lines) {
+        if (line.startsWith('data:') && line.length > 5) {
+          const chunk = line.substring(5).trim();
+          if (chunk && chunk !== 'connected') {
+            resultDiv.textContent += chunk;
+          }
+        }
+      }
+    }
+  }
+</script>
+</body>
+</html>
